@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>槍械庫｜決勝時刻：Mobile 戰術資料庫</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background-color: #0b0f17;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding: 36px 0 60px;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ===== 頂部導覽列 ===== */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #d4a33a;
+    }
+    /* 新增：個人遊戲理解僅供參考 提示文字樣式 */
+    .disclaimer {
+      text-align: center;
+      color: #ffffff;
+      font-size: 2rem;
+      letter-spacing: 12px;
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffffff;
+    }
+
+    .page-title span {
+      color: #fbbf24;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      margin-left: 10px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 20px;
+      background: linear-gradient(180deg, #1d7aa8 0%, #155e85 100%);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      letter-spacing: 1px;
+      border: 2px solid #7ec8e3;
+      border-radius: 4px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+
+    /* ===== 三欄式連動佈局（對應紅、黃、綠區域） ===== */
+    .arsenal-layout {
+      display: grid;
+      grid-template-columns: 200px 230px 1fr;
+      border: 2px solid #334155;
+      border-top: 3px solid #d4a33a;
+      border-radius: 6px;
+      background-color: rgba(15, 23, 42, 0.88);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      min-height: 600px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 12px 16px;
+      background-color: #0f172a;
+      border-bottom: 1px solid #334155;
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #fbbf24;
+      letter-spacing: 2px;
+      text-align: center;
+    }
+
+    /* 左欄（大類） */
+    .col-categories {
+      border-right: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      background-color: rgba(11, 15, 23, 0.65);
+    }
+
+    .cat-btn {
+      width: 100%;
+      padding: 18px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cat-btn:hover {
+      background-color: rgba(56, 189, 248, 0.12);
+      color: #ffffff;
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(90deg, rgba(29, 122, 168, 0.85) 0%, rgba(21, 94, 133, 0.45) 100%);
+      color: #ffffff;
+      border-left: 4px solid #fbbf24;
+    }
+
+    /* 中欄（細項選單） */
+    .col-weapons {
+      border-right: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      background-color: rgba(15, 23, 42, 0.5);
+    }
+
+    .weapon-list {
+      max-height: 555px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .weapon-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .weapon-list::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .weapon-list::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+
+    .weapon-item-btn {
+      width: 100%;
+      padding: 13px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #1e293b;
+      color: #e2e8f0;
+      font-size: 0.95rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .weapon-item-btn:hover {
+      background-color: rgba(56, 189, 248, 0.15);
+      padding-left: 20px;
+    }
+
+    .weapon-item-btn.active {
+      background-color: rgba(212, 163, 58, 0.2);
+      color: #fbbf24;
+      font-weight: bold;
+      border-left: 3px solid #38bdf8;
+    }
+
+    /* 有截圖資料的小標記 */
+    .has-data-dot {
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      background-color: #d4a33a;
+      color: #0b0f17;
+      border-radius: 3px;
+      font-weight: bold;
+    }
+
+    .empty-hint {
+      padding: 28px 16px;
+      color: #64748b;
+      font-size: 0.9rem;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* 右欄（顯示槍械詳細資訊） */
+    .col-detail {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .detail-body {
+      padding: 28px 28px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-placeholder {
+      color: #64748b;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    .detail-card {
+      width: 100%;
+      max-width: 640px;
+      text-align: left;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .detail-category-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background-color: rgba(29, 122, 168, 0.3);
+      border: 1px solid #38bdf8;
+      color: #7ec8e3;
+      font-size: 0.8rem;
+      font-weight: bold;
+      border-radius: 4px;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+
+    .detail-name {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 2px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid #d4a33a;
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .detail-code {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      font-weight: normal;
+      letter-spacing: 1px;
+    }
+
+    .weapon-img-box {
+      width: 100%;
+      background-color: #0b0f17;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .weapon-img-box.empty {
+      height: 200px;
+      border-style: dashed;
+    }
+
+    .weapon-img-box img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 數值條網格 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 24px;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .stat-val {
+      color: #fbbf24;
+      font-weight: bold;
+    }
+
+    .stat-bar-bg {
+      width: 100%;
+      height: 7px;
+      background-color: #0f172a;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .stat-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #1d7aa8, #38bdf8);
+      border-radius: 4px;
+    }
+
+    /* 配件清單 */
+    .detail-info-box {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 14px 20px;
+      color: #cbd5e1;
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+
+    .detail-info-box h3 {
+      font-size: 0.95rem;
+      color: #7ec8e3;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+    }
+
+    .attachment-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .att-tag {
+      background-color: #0f172a;
+      border: 1px solid #475569;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      color: #e2e8f0;
+    }
+
+    @media (max-width: 780px) {
+      .arsenal-layout {
+        grid-template-columns: 1fr;
+      }
+      .col-categories,
+      .col-weapons {
+        border-right: none;
+        border-bottom: 2px solid #334155;
+      }
+      .weapon-list {
+        max-height: 220px;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <header class="top-nav">
+      <h1 class="page-title">槍械庫 <span>ARSENAL</span></h1>
+      <a href="index.html" class="back-btn">← 返回首頁</a>
+    </header>
+
+    <p class="disclaimer">個人遊戲理解僅供參考</p>
+
+    <section class="arsenal-layout">
+      <!-- 紅色區域：大類 -->
+      <aside class="col-categories">
+        <div class="panel-header">槍種大類</div>
+        <div class="category-list" id="categoryList"></div>
+      </aside>
+
+      <!-- 黃色區域：細項選單 -->
+      <aside class="col-weapons">
+        <div class="panel-header">槍械細項</div>
+        <div class="weapon-list" id="weaponList">
+          <div class="empty-hint">← 請先點擊左側<br>選擇槍種大類</div>
+        </div>
+      </aside>
+
+      <!-- 綠色區域：顯示槍械 -->
+      <article class="col-detail">
+        <div class="panel-header">槍械資訊</div>
+        <div class="detail-body" id="detailBody">
+          <div class="detail-placeholder">
+            點擊左側「槍種大類」並選擇「槍械細項」<br>
+            即可在此查看槍械配裝與數值
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    // 已上傳截圖的槍械詳細資料（會自動置頂於各類別最前面）
+    const weaponDetails = {
+      "M4": {
+        img: "IMG_9083.png",
+        code: "M4-2C4A6C7D8A",
+        stats: { damage: 26, fireRate: 68, accuracy: 68, mobility: 79, range: 64, control: 61 },
+        attachments: ["槍管：OWC 遊俠長槍管", "槍托：無槍托", "雷射瞄準器：OWC 戰術雷射", "下掛：遊俠前握把", "彈藥：40 發擴容彈匣"]
+      },
+      "ICR-1": {
+        img: "IMG_9084.png",
+        code: "ICR-1-2C4A5A8D9A",
+        stats: { damage: 31, fireRate: 60, accuracy: 76, mobility: 77, range: 57, control: 50 },
+        attachments: ["槍管：YKM 輕型一體消音槍管", "槍托：無槍托", "特長：金屬被甲彈", "彈藥：IFS 高速彈鼓", "後握把：顆粒握把皮"]
+      },
+      "ISO Hemlock": {
+        img: "IMG_9085.png",
+        code: "ISO Hemlock-1C2E4A5B6C",
+        stats: { damage: 34, fireRate: 60, accuracy: 55, mobility: 81, range: 72, control: 52 },
+        attachments: ["槍口：極火 S 消音器", "槍管：Fielder-T50 槍管", "槍托：R-COMS4 槍托", "特長：快手", "雷射瞄準器：科利歐 LAZ-44 三型雷射"]
+      },
+      "BAL-27": {
+        img: "IMG_9086.png",
+        code: "BAL-27-1C2C4A8A9D",
+        stats: { damage: 27, fireRate: 83, accuracy: 51, mobility: 76, range: 70, control: 40 },
+        attachments: ["槍口：極火 S 消音器", "槍管：王冠 H3 槍管", "槍托：克拉倫特輕型槍托", "彈藥：60 發彈匣", "後握把：高台握把"]
+      },
+      "Type 25": {
+        img: "IMG_9080.png",
+        code: "Type 25-1C2C4C5B9E",
+        stats: { damage: 28, fireRate: 85, accuracy: 50, mobility: 73, range: 66, control: 41 },
+        attachments: ["槍口：一體成型消聲器", "槍管：MIP 輕型加長槍管", "槍托：RTC 穩定槍托", "特長：快手", "彈藥：阻滯火力彈匣"]
+      },
+      "M16": {
+        img: "IMG_9081.png",
+        code: "M16-1C3A5I8B9A",
+        stats: { damage: 30, fireRate: 61, accuracy: 84, mobility: 74, range: 70, control: 68 },
+        attachments: ["槍口：一體成型消聲器", "瞄準鏡：經典紅點瞄準鏡", "特長：全自動射擊", "彈藥：48 發擴容彈匣", "後握把：顆粒握把皮"]
+      },
+      "AK117": {
+        img: "IMG_9082.png",
+        code: "AK117-1C4A7A8B9A",
+        stats: { damage: 25, fireRate: 76, accuracy: 66, mobility: 72, range: 55, control: 44 },
+        attachments: ["槍口：一體成型消聲器", "槍托：無槍托", "下掛：突擊隊前握把", "彈藥：48 發擴容彈匣", "後握把：顆粒握把皮"]
+      },
+      "Static-HV": {
+        img: "IMG_9078.png",
+        code: "Static-HV-1C2B4A6B7N",
+        stats: { damage: 27, fireRate: 82, accuracy: 38, mobility: 98, range: 63, control: 36 },
+        attachments: ["槍口：極火 S 消音器", "槍管：Garrote-8 長槍管", "槍托：Spry 34 輕型槍托", "雷射瞄準器：SL 剃刀鷹雷射燈", "下掛：VX 鳳梨握把"]
+      },
+      "RUS-79U": {
+        img: "IMG_9079.png",
+        code: "RUS-79U-1C2A4A5E8C",
+        stats: { damage: 28, fireRate: 76, accuracy: 45, mobility: 109, range: 54, control: 42 },
+        attachments: ["槍口：一體成型消聲器", "槍管：MIP 輕型短槍管", "槍托：無槍托", "特長：失能", "彈藥：38 發快速彈匣"]
+      },
+      "LW3-Tundra": {
+        img: "IMG_9087.png",
+        code: "LW3-Tundra-1A2F5A8A9E",
+        stats: { damage: 91, fireRate: 28, accuracy: 68, mobility: 39, range: 46, control: 32 },
+        attachments: ["槍口：戰術消聲器", "槍管：28.2\" 老虎小隊", "特長：金屬被甲彈", "彈藥：7 發", "後握把：蛇形外層"]
+      }
+    };
+
+    // 槍械資料庫（你提供的截圖槍械已排在各類別最前面）
+    const arsenalData = {
+      ar: {
+        name: "突擊步槍",
+        weapons: [
+          "M4", "ICR-1", "ISO Hemlock", "BAL-27", "Type 25", "M16", "AK117",
+          "AK-47", "BK57", "LK24", "ASM10", "Man-O-War", "HBRa3", "KN-44",
+          "HVK-30", "DR-H", "Peacekeeper MK2", "FR.556", "AS VAL", "CR-56 AMAX",
+          "M13", "Swordfish", "Kilo 141", "Oden", "Krig 6", "EM2", "Maddox",
+          "FFAR 1", "Grau 5.56", "Groza", "Type 19", "BP50", "LAG 53", "XM4",
+          "LACHMANN-556", "Grav"
+        ]
+      },
+      smg: {
+        name: "衝鋒槍",
+        weapons: [
+          "Static-HV", "RUS-79U",
+          "Chicom", "PDW-57", "Razorback", "MSMC", "HG 40", "Pharo", "GKS",
+          "Cordite", "QQ9", "Fennec", "AGR 556", "QXR", "PP19 Bizon", "MX9",
+          "CBR4", "PPSh-41", "MAC-10", "KSP 45", "Switchblade X9", "LAPA",
+          "OTs 9", "Striker 45", "CX-9", "TEC-9", "ISO", "USS 9", "VMP",
+          "LC10", "STEN"
+        ]
+      },
+      sniper: {
+        name: "狙擊步槍",
+        weapons: [
+          "LW3-Tundra",
+          "DL Q33", "Locus", "Outlaw", "Koshka", "ZRG 20mm", "HDR",
+          "Arctic.50", "M21 EBR", "XPR-50", "NA-45", "Rytec AMR", "SVD",
+          "3-Line Rifle"
+        ]
+      },
+      lmg: {
+        name: "輕機槍",
+        weapons: [
+          "S36", "UL736", "RPD", "M4LMG", "Chopper", "Hades", "PKM",
+          "Dingo", "Bruen MK9", "MG42", "RAAL MG", "MG82"
+        ]
+      },
+      shotgun: {
+        name: "霰彈槍",
+        weapons: [
+          "HS2126", "BY15", "HS0405", "Striker", "KRM-262", "Echo",
+          "R9-0", "JAK-12", "Argus", "VLK Rogue"
+        ]
+      },
+      marksman: {
+        name: "精確射手步槍",
+        weapons: [
+          "Kilo Bolt-Action", "SKS", "SP-R 208", "MK2", "Type 63",
+          "SO-14", "LM-S"
+        ]
+      },
+      secondary: {
+        name: "副武器",
+        weapons: [
+          "MW11", "J358", ".50 GS", "Renetti", "Shorty", "Crossbow",
+          "L-CAR 9", "Dobvra", "Nail Gun", "Machine Pistol", "FHJ-18",
+          "SMRS", "Thumper", "D13 Sector"
+        ]
+      }
+    };
+
+    const categoryListEl = document.getElementById("categoryList");
+    const weaponListEl = document.getElementById("weaponList");
+    const detailBodyEl = document.getElementById("detailBody");
+
+    // 1. 初始化左側大類選單
+    Object.keys(arsenalData).forEach(key => {
+      const btn = document.createElement("button");
+      btn.className = "cat-btn";
+      btn.innerHTML = `<span>${arsenalData[key].name}</span><span>›</span>`;
+      btn.onclick = () => selectCategory(key, btn);
+      categoryListEl.appendChild(btn);
+    });
+
+    // 2. 點擊大類 -> 展開中間細項選單
+    function selectCategory(catKey, clickedBtn) {
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      clickedBtn.classList.add("active");
+
+      const category = arsenalData[catKey];
+      weaponListEl.innerHTML = "";
+
+      category.weapons.forEach(weaponName => {
+        const wBtn = document.createElement("button");
+        wBtn.className = "weapon-item-btn";
+        const hasData = weaponDetails[weaponName] ? `<span class="has-data-dot">配裝</span>` : "";
+        wBtn.innerHTML = `<span>${weaponName}</span>${hasData}`;
+        wBtn.onclick = () => selectWeapon(category.name, weaponName, wBtn);
+        weaponListEl.appendChild(wBtn);
+      });
+    }
+
+    // 3. 點擊細項 -> 右側顯示槍械資訊
+    function selectWeapon(categoryName, weaponName, clickedBtn) {
+      document.querySelectorAll(".weapon-item-btn").forEach(b => b.classList.remove("active"));
+      clickedBtn.classList.add("active");
+
+      const data = weaponDetails[weaponName];
+
+      if (data) {
+        const s = data.stats;
+        // 機動性超過 100 時，進度條最高填滿 100%
+        const pct = v => Math.min(100, Math.round((v / 110) * 100));
+        const attHtml = data.attachments.map(a => `<span class="att-tag">${a}</span>`).join("");
+
+        detailBodyEl.innerHTML = `
+          <div class="detail-card">
+            <div class="detail-category-badge">${categoryName}</div>
+            <h2 class="detail-name">
+              <span>${weaponName}</span>
+              <span class="detail-code">${data.code}</span>
+            </h2>
+            <div class="weapon-img-box">
+              <img src="${data.img}" alt="${weaponName} 配裝截圖">
+            </div>
+            <div class="stats-grid">
+              <div class="stat-row">
+                <div class="stat-label"><span>傷害</span><span class="stat-val">${s.damage}</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${pct(s.damage)}%"></div></div>
+              </div>
+              <div class="stat-row">
+                <div class="stat-label"><span>射速</span><span class="stat-val">${s.fireRate}</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${pct(s.fireRate)}%"></div></div>
+              </div>
+              <div class="stat-row">
+                <div class="stat-label"><span>命中率</span><span class="stat-val">${s.accuracy}</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${pct(s.accuracy)}%"></div></div>
+              </div>
+              <div class="stat-row">
+                <div class="stat-label"><span>機動性</span><span class="stat-val">${s.mobility}</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${pct(s.mobility)}%"></div></div>
+              </div>
+              <div class="stat-row">
+                <div class="stat-label"><span>範圍</span><span class="stat-val">${s.range}</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${pct(s.range)}%"></div></div>
+              </div>
+              <div class="stat-row">
+                <div class="stat-label"><span>控制</span><span class="stat-val">${s.control}</span></div>
+                <div class="stat-bar-bg"><div class="stat-bar-fill" style="width:${pct(s.control)}%"></div></div>
+              </div>
+            </div>
+            <div class="detail-info-box">
+              <h3>武器配件</h3>
+              <div class="attachment-tags">${attHtml}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        detailBodyEl.innerHTML = `
+          <div class="detail-card">
+            <div class="detail-category-badge">${categoryName}</div>
+            <h2 class="detail-name">${weaponName}</h2>
+            <div class="weapon-img-box empty">
+              <span>圖片預留區</span>
+              <small style="margin-top:6px;">（尚未上傳 ${weaponName} 的配裝截圖）</small>
+            </div>
+            <div class="detail-info-box">
+              目前顯示的是 <strong>${categoryName}</strong> 分類下的 <strong>${weaponName}</strong>。
+            </div>
+          </div>
+        `;
+      }
+    }
+  </script>
+
+</body>
+</html>
