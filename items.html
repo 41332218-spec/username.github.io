@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>道具與技能｜決勝時刻：Mobile 戰術資料庫</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background-color: #0b0f17;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding: 36px 0 60px;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ===== 頂部導覽列（與前兩頁完全一致） ===== */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #d4a33a;
+    }
+
+    .disclaimer {
+      text-align: center;
+      color: #ffffff;
+      font-size: 2rem;
+      letter-spacing: 12px;
+      margin-bottom: 12px;
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffffff;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 20px;
+      background: linear-gradient(180deg, #1d7aa8 0%, #155e85 100%);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      letter-spacing: 1px;
+      border: 2px solid #7ec8e3;
+      border-radius: 4px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+
+    /* ===== 兩欄式固定高度佈局（與 modes.html 一致） ===== */
+    .items-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      border: 2px solid #334155;
+      border-top: 3px solid #d4a33a;
+      border-radius: 6px;
+      background-color: rgba(15, 23, 42, 0.88);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      height: 640px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 12px 16px;
+      background-color: #0f172a;
+      border-bottom: 1px solid #334155;
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #fbbf24;
+      letter-spacing: 2px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* 左欄：分類選單 */
+    .col-list {
+      border-right: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      background-color: rgba(11, 15, 23, 0.65);
+      overflow: hidden;
+    }
+
+    .menu-scroll {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .menu-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .menu-scroll::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .menu-scroll::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+
+    /* 按鈕樣式完全對齊 cat-btn / mode-btn */
+    .cat-btn {
+      width: 100%;
+      padding: 18px 18px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: inherit;
+    }
+
+    .cat-btn:hover {
+      background-color: rgba(56, 189, 248, 0.12);
+      color: #ffffff;
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(90deg, rgba(29, 122, 168, 0.85) 0%, rgba(21, 94, 133, 0.45) 100%);
+      color: #ffffff;
+      border-left: 4px solid #fbbf24;
+    }
+
+    /* 晶片展開箭頭 */
+    .chevron {
+      width: 16px;
+      height: 16px;
+      transition: transform 0.25s ease;
+      flex-shrink: 0;
+    }
+
+    .cat-btn.expanded .chevron {
+      transform: rotate(180deg);
+    }
+
+    /* 晶片展開後的三格顏色子選單（含左側引導線） */
+    .perk-accordion-content {
+      display: none;
+      flex-direction: column;
+      background-color: rgba(15, 23, 42, 0.55);
+      border-bottom: 1px solid #1e293b;
+      padding: 6px 0 6px 18px;
+    }
+
+    .perk-accordion-content.open {
+      display: flex;
+    }
+
+    .sub-group-inner {
+      border-left: 2px solid #334155;
+      padding-left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .sub-item-btn {
+      width: 100%;
+      padding: 12px 14px;
+      background: transparent;
+      border: none;
+      border-radius: 4px;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: inherit;
+    }
+
+    .sub-item-btn:hover {
+      background-color: rgba(56, 189, 248, 0.15);
+      padding-left: 18px;
+      color: #ffffff;
+    }
+
+    .sub-item-btn.active {
+      background-color: rgba(212, 163, 58, 0.2);
+      color: #fbbf24;
+      border-left: 3px solid #38bdf8;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-red { background-color: #ef4444; }
+    .dot-green { background-color: #22c55e; }
+    .dot-blue { background-color: #38bdf8; }
+
+    /* 右欄：顯示卡片內容 */
+    .col-detail {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .detail-body {
+      padding: 20px 24px;
+      flex-grow: 1;
+      overflow-y: auto;
+    }
+
+    .detail-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .detail-body::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    .detail-body::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .item-card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-top: 3px solid #d4a33a;
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+    }
+
+    .item-card.perk-red { border-top-color: #ef4444; }
+    .item-card.perk-green { border-top-color: #22c55e; }
+    .item-card.perk-blue { border-top-color: #38bdf8; }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      min-height: 26px;
+      gap: 8px;
+    }
+
+    .item-name {
+      font-size: 1rem;
+      font-weight: bold;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .badge-score {
+      background-color: #d4a33a;
+      color: #0b0f17;
+    }
+
+    .badge-red {
+      background-color: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid #ef4444;
+    }
+
+    .badge-green {
+      background-color: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      border: 1px solid #22c55e;
+    }
+
+    .badge-blue {
+      background-color: rgba(56, 189, 248, 0.2);
+      color: #7ec8e3;
+      border: 1px solid #38bdf8;
+    }
+
+    .img-box {
+      width: 100%;
+      height: 110px;
+      background-color: #0b0f17;
+      border: 1px solid #334155;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      overflow: hidden;
+      padding: 6px;
+    }
+
+    .img-box img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .item-desc {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.6;
+      flex-grow: 1;
+    }
+
+    .item-tip {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #475569;
+      font-size: 0.83rem;
+      color: #fde68a;
+      line-height: 1.55;
+    }
+
+    .item-tip strong {
+      color: #fbbf24;
+    }
+
+    @media (max-width: 780px) {
+      .items-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .col-list {
+        border-right: none;
+        border-bottom: 2px solid #334155;
+      }
+      .detail-body {
+        max-height: 600px;
+      }
+      .disclaimer {
+        font-size: 1.3rem;
+        letter-spacing: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <header class="top-nav">
+      <h1 class="page-title">道具與技能</h1>
+      <a href="index.html" class="back-btn">← 返回首頁</a>
+    </header>
+
+    <p class="disclaimer">個人遊戲理解僅供參考</p>
+
+    <section class="items-layout">
+      <!-- 左欄：分類選單 -->
+      <aside class="col-list">
+        <div class="panel-header">道具技能分類</div>
+        <div class="menu-scroll">
+          <!-- 晶片（點擊展開紅/綠/藍） -->
+          <button class="cat-btn expanded" id="perkToggleBtn" type="button">
+            <span>晶片</span>
+            <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div class="perk-accordion-content open" id="perkSubmenu">
+            <div class="sub-group-inner">
+              <button class="sub-item-btn active" data-category="perk-red" type="button">
+                <span class="dot dot-red"></span>
+                <span>紅色晶片</span>
+              </button>
+              <button class="sub-item-btn" data-category="perk-green" type="button">
+                <span class="dot dot-green"></span>
+                <span>綠色晶片</span>
+              </button>
+              <button class="sub-item-btn" data-category="perk-blue" type="button">
+                <span class="dot dot-blue"></span>
+                <span>藍色晶片</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 其他四大分類 -->
+          <button class="cat-btn main-cat-btn" data-category="operator" type="button">
+            <span>終極技能</span><span>›</span>
+          </button>
+          <button class="cat-btn main-cat-btn" data-category="scorestreak" type="button">
+            <span>連殺技能</span><span>›</span>
+          </button>
+          <button class="cat-btn main-cat-btn" data-category="lethal" type="button">
+            <span>致命裝備</span><span>›</span>
+          </button>
+          <button class="cat-btn main-cat-btn" data-category="tactical" type="button">
+            <span>戰術裝備</span><span>›</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- 右欄：顯示道具與技能資訊 -->
+      <article class="col-detail">
+        <div class="panel-header" id="panelHeader">紅色晶片（共 10 項）</div>
+        <div class="detail-body" id="detailBody">
+          <div class="items-grid" id="itemsGrid"></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const CATEGORY_TITLES = {
+      "perk-red": "紅色晶片",
+      "perk-green": "綠色晶片",
+      "perk-blue": "藍色晶片",
+      "operator": "終極技能",
+      "scorestreak": "連殺技能",
+      "lethal": "致命裝備",
+      "tactical": "戰術裝備"
+    };
+
+    const DATA = {
+      "perk-red": [
+        { name: "鐵肺", color: "red", colorLabel: "紅色晶片", img: "紅色晶片/鐵肺.png", desc: "延長狙擊槍開鏡時的屏氣穩定時間，減少開鏡晃動。" },
+        { name: "光榮手榴彈", color: "red", colorLabel: "紅色晶片", img: "紅色晶片/光榮手榴彈.png", desc: "陣亡時若處於拉開手榴彈狀態或身上帶有致命裝備，會掉落一顆即將引爆的手榴彈。" },
+        { name: "快速治療", color: "red", colorLabel: "紅色晶片", img: "紅色晶片/快速治療.png", desc: "提升生命值自動回復的速度，加快脫戰後的續戰能力。" },
+        { name: "防彈背心", color: "red", colorLabel: "紅色晶片", img: "紅色晶片/防彈背心.png", desc: "大幅降低來自爆炸物（手榴彈、火箭筒、地雷等）的傷害。" },
+        { name: "軍火庫", color: "red", colorLabel: "紅色晶片", img: "紅色晶片/軍火庫.png", desc: "復活時額外獲得 1 個戰術裝備。" },
+        { name: "敏捷", color: "red", colorLabel: "紅色晶片", img: "紅色晶片/敏捷.png", desc: "加快翻越障礙物的速度，並縮短衝刺後舉槍開鏡的延遲時間。" },
+        { name: "超頻", color: "red", colorLabel: "紅色晶片", img: "紅色晶片/超頻.png", desc: "加快終極技能的充能速度。" },
+        { name: "精力充沛", color: "red", colorLabel: "紅色晶片", img: "紅色晶片/精力充沛.png", desc: "隨著時間經過自動補充致命裝備的數量。" },
+        { name: "輕量", color: "red", colorLabel: "紅色晶片", img: "紅色晶片/輕量.png", desc: "提升整體奔跑移動速度，並降低高處落地的摔落傷害。" },
+        { name: "潛藏者", color: "red", colorLabel: "紅色晶片", img: "紅色晶片/潛藏者.png", desc: "提升行走與蹲下移動的速度。" }
+      ],
+
+      "perk-green": [
+        { name: "齊心協力", color: "green", colorLabel: "綠色晶片", img: "綠色晶片/齊心協力.png", desc: "在衝刺與移動中進行射擊時提升操控靈活度與機動性。" },
+        { name: "免疫AI武器", color: "green", colorLabel: "綠色晶片", img: "綠色晶片/免疫AI武器.png", desc: "不會成為敵方 AI 控制的連殺獎勵（如步哨機槍、攻擊直升機等）的鎖定目標。" },
+        { name: "迅速恢復", color: "green", colorLabel: "綠色晶片", img: "綠色晶片/迅速恢復.png", desc: "使用槍械擊殺敵人或佔領據點後立即觸發生命值回復。" },
+        { name: "幽靈", color: "green", colorLabel: "綠色晶片", img: "綠色晶片/幽靈.png", desc: "使自己不會被敵方的 UAV 偵察機與心跳感應器偵測到。" },
+        { name: "食腐鳥", color: "green", colorLabel: "綠色晶片", img: "綠色晶片/食腐鳥.png", desc: "擊殺敵人後會在屍體旁掉落彈藥包，撿取可補充當前武器的備用彈藥。" },
+        { name: "追蹤者", color: "green", colorLabel: "綠色晶片", img: "綠色晶片/追蹤者.png", desc: "能看見敵人最近 4 秒內留下的腳印軌跡。" },
+        { name: "強韌", color: "green", colorLabel: "綠色晶片", img: "綠色晶片/強韌.png", desc: "大幅減少中彈時準心向上抖動的受擊上抬幅度。" },
+        { name: "探測聲納", color: "green", colorLabel: "綠色晶片", img: "綠色晶片/探測聲納.png", desc: "強化小地圖偵測能力，更容易掌握附近敵人的動態。" },
+        { name: "蛇形結構", color: "green", colorLabel: "綠色晶片", img: "綠色晶片/蛇形結構.png", desc: "處於奔跑衝刺狀態時獲得額外的減傷效果，提高轉點生存率。" },
+        { name: "硬體強化", color: "green", colorLabel: "綠色晶片", img: "綠色晶片/硬體強化.png", desc: "免疫反制 UAV 與 EMP 干擾效果，且不會觸發敵方雷射絆雷。" },
+        { name: "靈巧快手", color: "green", colorLabel: "綠色晶片", img: "綠色晶片/靈巧快手.png", desc: "加快切換武器以及投擲致命與戰術裝備的動作速度。" }
+      ],
+
+      "perk-blue": [
+        { name: "雙倍致命", color: "blue", colorLabel: "藍色晶片", img: "藍色晶片/雙倍致命.png", desc: "復活時額外獲得 1 個致命裝備。" },
+        { name: "工兵", color: "blue", colorLabel: "藍色晶片", img: "藍色晶片/工兵.png", desc: "可透視敵方裝備與連殺獎勵的位置，並能重新刷新空投補給的內容。" },
+        { name: "火力支援", color: "blue", colorLabel: "藍色晶片", img: "藍色晶片/火力支援.png", desc: "摧毀敵方連殺獎勵或裝備時，有更高收益並能獲得額外支援效果。" },
+        { name: "生存訓練", color: "blue", colorLabel: "藍色晶片", img: "藍色晶片/生存訓練.png", desc: "週期性免疫一次敵方戰術裝備的負面效果。" },
+        { name: "死寂", color: "blue", colorLabel: "藍色晶片", img: "藍色晶片/死寂.png", desc: "行走、蹲下與爬行時完全消除腳步聲，奔跑時的腳步聲聽覺距離大幅縮短。" },
+        { name: "高度警戒", color: "blue", colorLabel: "藍色晶片", img: "藍色晶片/高度警戒.png", desc: "視野外有敵人正在瞄準你時，螢幕邊緣會閃爍脈衝提示方向，開鏡也能自動標記視野內敵人。" },
+        { name: "堅持不懈", color: "blue", colorLabel: "藍色晶片", img: "藍色晶片/堅持不懈.png", desc: "陣亡後不會重置連殺技能分數進度，但每個連殺技能每局僅能使用一次且需要較高分數。" },
+        { name: "強力炸藥", color: "blue", colorLabel: "藍色晶片", img: "藍色晶片/強力炸藥.png", desc: "提升所有爆炸性武器與致命裝備的爆炸傷害。" },
+        { name: "強硬路線", color: "blue", colorLabel: "藍色晶片", img: "藍色晶片/強硬路線.png", desc: "擊殺敵人或完成目標所獲得的連殺技能分數額外增加 25%。" },
+        { name: "戰術面具", color: "blue", colorLabel: "藍色晶片", img: "藍色晶片/戰術面具.png", desc: "大幅減少閃光彈、震撼彈、催淚彈等戰術裝備帶來的負面持續時間。" },
+        { name: "警覺", color: "blue", colorLabel: "藍色晶片", img: "藍色晶片/警覺.png", desc: "敵人靠近你時在小地圖上顯示其大概方向，並放大周圍敵人的腳步聲。" }
+      ],
+
+      "operator": [
+        { name: "EM3 弩砲", img: "終極技能/EM3弩砲.png", desc: "蓄力發射高穿透力電磁弩箭，可穿透牆壁並偵測牆後敵人輪廓，精準擊殺目標。" },
+        { name: "TAK-5", img: "終極技能/TAK-5.png", desc: "啟動後為全隊所有隊友回復滿血，並額外提供 50 點暫時性生命值護盾。" },
+        { name: "公牛衝鋒", img: "終極技能/公牛衝鋒.png", desc: "舉起防爆盾牌向前高速衝鋒，正面可抵擋大量子彈傷害並直接撞死路徑上的敵人。" },
+        { name: "反應堆核心", img: "終極技能/反應堆核心.png", desc: "自身展開大範圍輻射力場，對周圍（包含牆壁另一側）的敵人造成持續性傷害並降低血量上限。" },
+        { name: "死亡機器", img: "終極技能/死亡機器.png", desc: "手持重型加特林機槍進行高射速持續火力掃射，子彈具備極強的壓制力。" },
+        { name: "利爪", img: "終極技能/利爪.png", desc: "裝備連發近戰散彈槍，一次可射出多發會反彈的跳彈，近距離清點威力極大。" },
+        { name: "私刑者", img: "終極技能/私刑者.png", desc: "雙持高射速微型衝鋒槍，近距離火力極為猛烈且持續射擊無需換彈。" },
+        { name: "防彈盾", img: "終極技能/防彈盾.png", desc: "裝備可抵擋正面子彈的防彈盾牌，並內建一挺衝鋒槍供持盾期間對敵人進行射擊。" },
+        { name: "軍犬", img: "終極技能/軍犬.png", desc: "召喚一隻軍犬自動追蹤並撲咬附近的敵人，對目標造成一擊必殺。" },
+        { name: "軍備箱", img: "終極技能/軍備箱.png", desc: "在地上放置補給箱，供自己與隊友互動補充備用彈藥、致命裝備與戰術裝備。" },
+        { name: "重力尖峰", img: "終極技能/重力尖峰.png", desc: "躍起並將雙手能量刺入地面，引發大範圍震盪波擊殺周圍敵人。" },
+        { name: "重力漩渦槍", img: "終極技能/重力漩渦槍.png", desc: "發射一個黑洞力場，將周圍敵人與投擲物牽引至中心點並造成爆炸傷害。" },
+        { name: "動能裝甲", img: "終極技能/動能裝甲.png", desc: "全身覆蓋暫時性的動能護甲，能吸收大部分來自身體部位的子彈傷害（爆頭除外）。" },
+        { name: "區域控制裝置", img: "終極技能/區域控制裝置.png", desc: "部署一座干擾裝置，在範圍內干擾敵方雷達、癱瘓敵方設備並對敵人造成持續減益或傷害。" },
+        { name: "淨化者", img: "終極技能/淨化者.png", desc: "手持高壓火焰噴射器，對近距離大範圍敵人造成持續燃燒傷害並迅速擊殺。" },
+        { name: "蜂巢槍", img: "終極技能/蜂巢槍.png", desc: "發射數枚附著於表面的微型無人機陷阱，敵人經過觸發後會被蜂群瞬間擊殺。" },
+        { name: "電磁干擾器", img: "終極技能/電磁干擾器.png", desc: "放置電磁裝置，大範圍摧毀或癱瘓敵方的戰術裝備、連殺獎勵與終極技能部署物。" },
+        { name: "影刃", img: "終極技能/影刃.png", desc: "切換至第三人稱視角並手持武士刀，提升移動速度、自動鎖定並迅速突進揮砍近距離敵人，同時放出煙霧干擾。" },
+        { name: "複合弓", img: "終極技能/複合弓.png", desc: "蓄力射出附帶炸藥的箭矢，直接命中或落地短暫延遲後產生範圍爆炸傷害。" },
+        { name: "戰爭機器", img: "終極技能/戰爭機器.png", desc: "發射高爆連發榴彈，落地後產生範圍爆炸，能快速摧毀群聚的敵人。" },
+        { name: "戰術部屬", img: "終極技能/戰術部屬.png", desc: "在指定位置放置復活信標，讓自己或隊友陣亡後能選擇直接在信標位置附近重新部署。" },
+        { name: "聲波干擾裝置", img: "終極技能/聲波干擾裝置.png", desc: "部署聲波干擾器，干擾附近敵人的小地圖並降低敵方移動或視聽反應效果。" },
+        { name: "颶風", img: "終極技能/颶風.png", desc: "發射連鎖閃電能量束，命中敵人後電弧會跳躍至周圍其他敵人造成連鎖傷害。" },
+        { name: "殲滅者", img: "終極技能/殲滅者.png", desc: "手持自動鎖敵型左輪手槍，開鏡後鎖定目標即可發射具備極高傷害的追蹤子彈。" },
+        { name: "變形盾", img: "終極技能/變形盾.png", desc: "在地面展開一座可當作掩體的防彈護盾，並會向前方持續發射高溫微波造成傷害與減速。" }
+      ],
+
+      "scorestreak": [
+        { name: "盾牌砲塔", score: 300, img: "連殺技能/盾牌砲塔.png", desc: "部署一座需手動操控的機槍砲塔，正面附帶小型防彈護盾保護操作者。" },
+        { name: "UAV", score: 400, img: "連殺技能/UAV.png", desc: "無人偵察機在空中盤旋，定期掃描並在小地圖上顯示所有敵人的即時紅點位置。" },
+        { name: "炸彈小車", score: 420, img: "連殺技能/炸彈小車.png", desc: "遠端遙控一輛裝有炸藥的小車，駛近敵人後引爆造成範圍傷害。" },
+        { name: "薩姆防空導彈", score: 425, img: "連殺技能/薩姆防空導彈.png", desc: "放置一座自動防空飛彈發射器，自動鎖定並擊落敵方的空中連殺獎勵。" },
+        { name: "電擊探測車", score: 490, img: "連殺技能/電擊探測車.png", desc: "部署一輛自動尋敵的小車，找到敵人後發射電擊使其短暫麻痺無法移動與射擊。" },
+        { name: "炸彈小飛機", score: 500, img: "連殺技能/炸彈小飛機.png", desc: "投擲一架無人自殺機，自動飛向最近敵人並俯衝引爆。" },
+        { name: "空投補給", score: 550, img: "連殺技能/空投補給.png", desc: "呼叫空投補箱降落於指定地點，開啟後可隨機獲得一個連殺獎勵。" },
+        { name: "反制UAV", score: 600, img: "連殺技能/反制UAV.png", desc: "干擾並癱瘓敵方的小地圖雷達，使敵方無法看見地圖資訊與隊友位置。" },
+        { name: "掠食者飛彈", score: 700, img: "連殺技能/掠食者飛彈.png", desc: "遠端操控一枚高速墜落的飛彈，可加速並精準轟炸指定區域。" },
+        { name: "步哨機槍", score: 800, img: "連殺技能/步哨機槍.png", desc: "部署一座自動索敵並開火的機槍砲塔，能封鎖通道並攻擊視野內的敵人。" },
+        { name: "攻擊無人機", score: 830, img: "連殺技能/攻擊無人機.png", desc: "召喚一架跟隨自己的小型無人機，會自動鎖定並射擊靠近你的敵人。" },
+        { name: "快速轟炸", score: 850, img: "連殺技能/快速轟炸.png", desc: "呼叫戰機沿著指定路徑低空飛過並投擲多枚炸彈進行直線轟炸。" },
+        { name: "XS1動力裝甲", score: 900, img: "連殺技能/XS1動力裝甲.png", desc: "呼叫裝有重型裝甲與高火力機槍的機甲空投，駕駛後大幅提升血量與火力壓制。" },
+        { name: "脈衝炸彈", score: 1000, img: "連殺技能/脈衝炸彈.png", desc: "釋放全地圖電磁脈衝，瞬間摧毀敵方所有飛行與地面連殺獎勵、道具，並短暫干擾敵方介面。" },
+        { name: "遙控戰車", score: 1000, img: "連殺技能/遙控戰車.png", desc: "遠端操控一輛小型武裝戰車在地圖上移動，使用搭載的機槍掃射敵人。" },
+        { name: "直升機砲手", score: 1050, img: "連殺技能/直升機砲手.png", desc: "進入空中武裝直升機視角，親自操作機載機槍與飛彈對地面敵人進行火力掃射。" },
+        { name: "閃電空襲", score: 1050, img: "連殺技能/閃電空襲.png", desc: "在地圖上指定一個轟炸區域，呼叫多枚飛彈連續精準墜落打擊該區塊。" },
+        { name: "攻擊直升機", score: 1080, img: "連殺技能/攻擊直升機.png", desc: "呼叫一架 AI 自動駕駛的武裝直升機，在空中盤旋並自動鎖定掃射地面敵人。" },
+        { name: "緊急空投", score: 1100, img: "連殺技能/緊急空投.png", desc: "一次呼叫三個隨機空投補給箱，落地後自己與隊友皆可撿取裡面的連殺獎勵。" },
+        { name: "R.A.P.S.", score: 1150, img: "連殺技能/R.A.P.S..png", desc: "召喚多顆自動滾動的爆破滾球，會主動追蹤附近的敵人並在接觸後引爆。" },
+        { name: "火焰戰甲", score: 1200, img: "連殺技能/火焰戰甲.png", desc: "裝備高防護火焰裝甲與強力火焰噴射器，在近距離進行大範圍燃燒壓制。" },
+        { name: "高級UAV", score: 1200, img: "連殺技能/高級UAV.png", desc: "強化版偵察機，即時在小地圖上顯示所有敵人的精準位置與「面向方向」，且無法被一般火箭筒擊落。" },
+        { name: "炸彈小飛機群", score: 1280, img: "連殺技能/炸彈小飛機群.png", desc: "同時釋放大量炸彈小飛機升空，連續自動搜尋並俯衝轟炸多名地面敵人。" },
+        { name: "空中砲艇", score: 1400, img: "連殺技能/空中砲艇.png", desc: "遠端操控重型空中砲艇，自由切換大口徑主砲與連發機砲對戰場進行地毯式轟炸。" },
+        { name: "空中火炮", score: 1500, img: "連殺技能/空中火炮.png", desc: "呼叫高空砲擊支援，對地面指定大範圍區域發動毀滅性的高火力砲擊壓制。" }
+      ],
+
+      "lethal": [
+        { name: "C4炸藥", img: "致命裝備/C4炸藥.png", desc: "可投擲並黏附於表面，需手動引爆的高威力炸藥，也能被子彈射擊提前引爆。", tip: "適合放在據點或爆破模式的下包點守點，聽到拆包聲或敵人進點時再引爆；也可利用牆體死角進行偷襲。" },
+        { name: "加蒙手榴彈", img: "致命裝備/加蒙手榴彈.png", desc: "落地或接觸物體瞬間立即引爆的手榴彈，不需等待引信倒數。", tip: "適合用來快速收尾殘血敵人或突襲掩體後的目標，反應時間短，敵人較難提前走位躲避。" },
+        { name: "集束炸彈", img: "致命裝備/集束炸彈.png", desc: "黏附於表面後引爆，主爆炸後會分裂出多顆小型子彈藥並進行二次連環爆炸。", tip: "適合用於封鎖據點入口或逼退掩體後的敵人，二次爆炸範圍廣，在佔點與據點模式壓制力強。" },
+        { name: "碎片手榴彈", img: "致命裝備/碎片手榴彈.png", desc: "經典延時爆炸手榴彈，可透過按住不放「捏雷」控制引爆時間。", tip: "排位賽泛用度高，熟悉捏雷秒數後可以精準空爆擊殺掩體後或點位內的敵人。" },
+        { name: "雷射絆雷", img: "致命裝備/雷射絆雷.png", desc: "部署於牆面或地面的感應地雷，敵人觸發雷射光束後會立即引爆。", tip: "適合在爆破模式或狙擊架槍時封鎖背後與側翼轉角，放位置時盡量藏在門框邊緣避免被敵人提前發現打掉。" },
+        { name: "鋁熱劑", img: "致命裝備/鋁熱劑.png", desc: "投擲後黏附於目標或地面並劇烈燃燒，造成持續性範圍傷害與減速效果。", tip: "適合用來壓制據點、封路或針對架槍的敵人；直接黏在敵人身上通常能造成極大威脅。" },
+        { name: "戰飛斧", img: "致命裝備/戰飛斧.png", desc: "投擲後直接命中敵人即可一擊必殺，落地後可重複撿起使用。", tip: "適合追求極致近距離反應或娛樂玩法的玩家，在爆破模式或狹窄轉角也能出其不意。" },
+        { name: "燃燒瓶", img: "致命裝備/燃燒瓶.png", desc: "落地破裂後展開大範圍火海，對區域內的敵人造成持續燃燒傷害。", tip: "據點爭奪與佔領模式非常實用，可以直接丟在點位內強迫敵人離開或阻斷進攻路線。" },
+        { name: "黏性手榴彈", img: "致命裝備/黏性手榴彈.png", desc: "可黏附在牆壁、地面甚至敵人身上的延時爆炸手榴彈。", tip: "適合準確丟進高處窗口或黏附在點位內敵人附近，不會像碎片手榴彈一樣亂滾彈開。" },
+        { name: "鑽地炸彈", img: "致命裝備/鑽地炸彈.png", desc: "附著於牆壁或掩體表面後會向另一側鑽入並釋放小型炸藥爆炸。", tip: "專門用來克制躲在薄牆或掩體後方死守的敵人，在據點模式與爆破模式用來清點很有效。" }
+      ],
+
+      "tactical": [
+        { name: "心跳感應器", img: "戰術裝備/心跳感應器.png", desc: "手持掃描裝置，可偵測前方一定距離內未使用「幽靈」晶片的敵人位置。", tip: "爆破模式非常實用，進攻轉角或殘局時可先掃描確認有無敵人蹲點，減少盲目轉角被偷襲的風險。" },
+        { name: "回聲探測彈", img: "戰術裝備/回聲探測彈.png", desc: "投擲後發出脈衝掃描周圍，並在高亮顯示敵人輪廓與位置於小地圖上。", tip: "適合用於團隊搶點或排查複雜建築物，能快速掌握點位內敵人的分布情況。" },
+        { name: "防爆裝置", img: "戰術裝備/防爆裝置.png", desc: "部署於地面後可自動攔截並摧毀飛入範圍內的敵方致命與戰術投擲物。", tip: "據點與佔領模式必備等級的防守神裝，進點佔領時先丟在掩體後能大幅減少被手榴彈與燃燒瓶清點的機率。" },
+        { name: "急凍炸彈", img: "戰術裝備/急凍炸彈.png", desc: "落地後釋放低溫氣體，使範圍內的敵人移動速度大幅下降並受到些微持續傷害。", tip: "適合放在必經通道或點位入口拖延敵方進攻節奏，也能搭配隊友集火收掉被減速的目標。" },
+        { name: "能量劑", img: "戰術裝備/能量劑.png", desc: "注射後立即快速回復生命值，並在短時間內提升移動速度。", tip: "適合愛打前鋒、高機動衝鋒的玩家，對槍殘血時退到掩體後使用能馬上滿血重新投入戰鬥。" },
+        { name: "閃光無人機", img: "戰術裝備/閃光無人機.png", desc: "部署後盤旋在半空中，自動鎖定並閃瞎經過下方的敵人。", tip: "適合用來干擾敵方守點或掩護進攻，敵人通常需要抬頭打掉無人機，藉此創造對槍優勢。" },
+        { name: "閃光彈", img: "戰術裝備/閃光彈.png", desc: "爆炸後產生強烈白光並使範圍內的敵人短暫失明與耳鳴。", tip: "進點清人的經典裝備，丟進轉角或房間後再立刻跟進搶佔先機。" },
+        { name: "探測感應雷", img: "戰術裝備/探測感應雷.png", desc: "可射出並附著在表面，當敵人進入範圍時會持續在小地圖上標記敵人位置。", tip: "適合用來監控側翼路線或爆破模式的回防路徑，放置在高處較不易被敵人發現。" },
+        { name: "球形屏障手榴彈", img: "戰術裝備/球形屏障手榴彈.png", desc: "展開一座球形的半透明防彈能量屏障，可阻擋子彈與視線。", tip: "適合在開闊地搶點、救隊友或爆破模式強行裝/拆包時提供臨時掩護。" },
+        { name: "催淚彈", img: "戰術裝備/催淚彈.png", desc: "釋放綠色毒氣，使範圍內的敵人咳嗽、干擾準心並造成視野模糊與輕微傷害。", tip: "適合丟進狹窄室內或據點內逼迫敵人離開掩體，也能讓架槍的敵人難以精準開鏡。" },
+        { name: "煙霧彈", img: "戰術裝備/煙霧彈.png", desc: "產生大範圍濃煙阻隔敵我雙方視線。", tip: "佔點、過長通道或爆破模式裝/拆包時非常實用，能有效屏蔽敵方狙擊槍與遠距離架槍視線。" },
+        { name: "電磁脈衝", img: "戰術裝備/電磁脈衝.png", desc: "投擲後產生電磁干擾，可直接摧毀範圍內的敵方電子裝備與地面連殺獎勵。", tip: "適合專門針對步哨機槍、防爆裝置或雷射絆雷，在敵方守點裝備很多時非常划算。" },
+        { name: "滲透閃光彈", img: "戰術裝備/滲透閃光彈.png", desc: "可鑽透薄牆或掩體，在另一側釋放閃光效果致盲牆後敵人。", tip: "專門克制躲在掩體後架槍或守門的敵人，不需露出身體就能先致盲對手再發動進攻。" },
+        { name: "誘餌彈", img: "戰術裝備/誘餌彈.png", desc: "落地後持續發出假槍聲並在水面上或小地圖製造假紅點誤導敵人。", tip: "適合在爆破模式中轉移敵人注意力或欺騙對手回防方向，掩護真實的進攻路線。" },
+        { name: "震撼彈", img: "戰術裝備/震撼彈.png", desc: "爆炸後使範圍內的敵人大幅減速且轉向變慢，並短暫干擾開鏡視角。", tip: "控場效果極強，中招後的敵人幾乎難以還手，非常適合抓人或單挑突破防線。" }
+      ]
+    };
+
+    const panelHeader = document.getElementById("panelHeader");
+    const detailBody = document.getElementById("detailBody");
+    const itemsGrid = document.getElementById("itemsGrid");
+    const perkToggleBtn = document.getElementById("perkToggleBtn");
+    const perkSubmenu = document.getElementById("perkSubmenu");
+    const subBtns = document.querySelectorAll(".sub-item-btn");
+    const mainCatBtns = document.querySelectorAll(".main-cat-btn");
+
+    function renderCategory(category) {
+      const list = DATA[category] || [];
+      panelHeader.textContent = `${CATEGORY_TITLES[category] || ""}（共 ${list.length} 項）`;
+      itemsGrid.innerHTML = "";
+
+      list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "item-card";
+
+        let badgeHtml = "";
+        if (category.startsWith("perk-")) {
+          card.classList.add(`perk-${item.color}`);
+          badgeHtml = `<span class="badge badge-${item.color}">${item.colorLabel}</span>`;
+        } else if (category === "scorestreak") {
+          badgeHtml = `<span class="badge badge-score">${item.score} 分</span>`;
+        }
+
+        const tipHtml = item.tip ? `<div class="item-tip"><strong>使用建議：</strong>${item.tip}</div>` : "";
+
+        card.innerHTML = `
+          <div class="card-header">
+            <div class="item-name">${item.name}</div>
+            ${badgeHtml}
+          </div>
+          <div class="img-box">
+            <img src="${item.img}" alt="${item.name}" loading="lazy">
+          </div>
+          <div class="item-desc">${item.desc}</div>
+          ${tipHtml}
+        `;
+
+        itemsGrid.appendChild(card);
+      });
+
+      detailBody.scrollTop = 0;
+    }
+
+    function clearAllActive() {
+      subBtns.forEach(b => b.classList.remove("active"));
+      mainCatBtns.forEach(b => b.classList.remove("active"));
+    }
+
+    // 點擊「晶片」展開／收合三格顏色子選單
+    perkToggleBtn.addEventListener("click", () => {
+      const isOpen = perkSubmenu.classList.toggle("open");
+      perkToggleBtn.classList.toggle("expanded", isOpen);
+    });
+
+    // 點擊紅／綠／藍晶片
+    subBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        clearAllActive();
+        btn.classList.add("active");
+        renderCategory(btn.dataset.category);
+      });
+    });
+
+    // 點擊其他四大分類
+    mainCatBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        clearAllActive();
+        btn.classList.add("active");
+        renderCategory(btn.dataset.category);
+      });
+    });
+
+    // 預設顯示紅色晶片
+    renderCategory("perk-red");
+  </script>
+
+</body>
+</html>

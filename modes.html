@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>遊戲模式｜決勝時刻：Mobile 戰術資料庫</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background-color: #0b0f17;
+      background-image:
+        linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #f1f5f9;
+      min-height: 100vh;
+      padding: 36px 0 60px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* ===== 頂部導覽列 ===== */
+    .top-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #d4a33a;
+    }
+
+    .page-title {
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffffff;
+    }
+
+    .page-title span {
+      color: #fbbf24;
+      font-size: 1rem;
+      letter-spacing: 2px;
+      margin-left: 10px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 20px;
+      background: linear-gradient(180deg, #1d7aa8 0%, #155e85 100%);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: bold;
+      letter-spacing: 1px;
+      border: 2px solid #7ec8e3;
+      border-radius: 4px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .back-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
+    }
+
+    /* ===== 兩欄式固定高度佈局 ===== */
+    .modes-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      border: 2px solid #334155;
+      border-top: 3px solid #d4a33a;
+      border-radius: 6px;
+      background-color: rgba(15, 23, 42, 0.88);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      height: 640px;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 12px 16px;
+      background-color: #0f172a;
+      border-bottom: 1px solid #334155;
+      font-size: 0.9rem;
+      font-weight: bold;
+      color: #fbbf24;
+      letter-spacing: 2px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    /* 左欄：模式選單 */
+    .col-list {
+      border-right: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+      background-color: rgba(11, 15, 23, 0.65);
+    }
+
+    #modeList {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mode-btn {
+      flex: 1;
+      width: 100%;
+      padding: 18px 18px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #1e293b;
+      color: #cbd5e1;
+      font-size: 1.05rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mode-btn:last-child {
+      border-bottom: none;
+    }
+
+    .mode-btn:hover {
+      background-color: rgba(56, 189, 248, 0.12);
+      color: #ffffff;
+    }
+
+    .mode-btn.active {
+      background: linear-gradient(90deg, rgba(29, 122, 168, 0.85) 0%, rgba(21, 94, 133, 0.45) 100%);
+      color: #ffffff;
+      border-left: 4px solid #fbbf24;
+    }
+
+    /* 右欄：模式詳細介紹 */
+    .col-detail {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .detail-body {
+      padding: 28px 36px;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow-y: auto;
+    }
+
+    .detail-card {
+      width: 100%;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 頂部標題與右側圖片並排 */
+    .mode-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      border-bottom: 2px solid #d4a33a;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mode-header-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .mode-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background-color: rgba(29, 122, 168, 0.3);
+      border: 1px solid #38bdf8;
+      color: #7ec8e3;
+      font-size: 0.8rem;
+      font-weight: bold;
+      border-radius: 4px;
+      letter-spacing: 1px;
+    }
+
+    .mode-badge.limited {
+      background-color: rgba(212, 163, 58, 0.22);
+      border-color: #d4a33a;
+      color: #fbbf24;
+    }
+
+    .mode-title {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 2px;
+      line-height: 1.2;
+    }
+
+    /* 右上角模式圖示 */
+    .mode-icon-img {
+      height: 120px;
+      width: auto;
+      border-radius: 4px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+      display: block;
+    }
+
+    .info-block {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+    }
+
+    .info-block h3 {
+      font-size: 0.95rem;
+      color: #fbbf24;
+      letter-spacing: 1.5px;
+      margin-bottom: 8px;
+    }
+
+    .info-block p {
+      color: #e2e8f0;
+      font-size: 0.98rem;
+      line-height: 1.75;
+    }
+
+    @media (max-width: 720px) {
+      .modes-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+      .col-list {
+        border-right: none;
+        border-bottom: 2px solid #334155;
+      }
+      .detail-body {
+        padding: 24px 20px;
+      }
+      .mode-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .mode-icon-img {
+        height: 72px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="container">
+    <header class="top-nav">
+      <h1 class="page-title">遊戲模式</h1>
+      <a href="index.html" class="back-btn">← 返回首頁</a>
+    </header>
+
+    <section class="modes-layout">
+      <!-- 左欄：排位賽模式清單 -->
+      <aside class="col-list">
+        <div class="panel-header">排位賽模式</div>
+        <div id="modeList"></div>
+      </aside>
+
+      <!-- 右欄：直接顯示模式介紹與圖片 -->
+      <article class="col-detail">
+        <div class="panel-header">模式說明</div>
+        <div class="detail-body" id="detailBody"></div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const modesData = [
+      {
+        name: "經典爆破",
+        img: "IMG_9091-2.png",
+        type: "常駐排位",
+        isLimited: false,
+        desc: "無重生回合制模式。進攻方需攜帶炸彈前往 A 或 B 點安放並引爆；防守方則需阻止進攻方下包，或在炸彈啟動後成功拆除。",
+        win: "消滅敵方全體成員，或成功引爆／拆除炸彈即可拿下該回合勝利，率先取得目標回合數的隊伍獲勝。",
+        tip: "因為每回合只有一條命，聽腳步聲與配合消音器非常重要。進攻時建議與隊友同步推進，避免單走掉包。"
+      },
+      {
+        name: "據點爭奪",
+        img: "IMG_9091-3.png",
+        type: "常駐排位",
+        isLimited: false,
+        desc: "地圖上會依固定順序輪換「熱點區域」。兩隊必須搶佔並停留在區域內才能累積分數，只要有敵我雙方同時在點內就會進入爭奪停分狀態。",
+        win: "先達到目標分數，或在時間結束時分數較高的隊伍獲勝。",
+        tip: "除了進點扛人，更重要的是提前「卡點」搶佔下一個熱點附近的重生點（轉點），通常提前 10～15 秒就可以開始移動。"
+      },
+      {
+        name: "多點佔領",
+        img: "IMG_9092-2.png",
+        type: "常駐排位",
+        isLimited: false,
+        desc: "地圖上設有 A、B、C 三個固定據點（旗幟），佔領越多據點，團隊分數增加得越快。",
+        win: "透過佔領據點累積分數，先達到目標分數的隊伍獲勝（比賽分上下半場交換陣地）。",
+        tip: "核心策略是穩守自家點（A 或 C）並搶下中路的 B 點。利用煙霧彈與防爆盾能有效協助搶點。"
+      },
+      {
+        name: "團隊競技",
+        img: "IMG_9092-3.png",
+        type: "常駐排位",
+        isLimited: false,
+        desc: "最純粹的擊殺對決模式。地圖重生點會隨戰況與雙方站位動態變化，考驗個人槍法、反應與補槍觀念。",
+        win: "擊殺敵人獲得分數，先達到目標擊殺數的隊伍獲勝。",
+        tip: "盡量減少無意義的衝點送頭，維持良好的擊殺／死亡比（K/D）就是對團隊最大的貢獻，並隨時留意小地圖判斷敵人是否換邊重生。"
+      },
+      {
+        name: "衝鋒團隊競技",
+        img: "IMG_9091.png",
+        type: "常駐排位",
+        isLimited: false,
+        desc: "玩法與團隊競技類似，但雙方擁有「固定重生基地」以及剛重生時的短暫無敵時間，不用擔心被敵人繞到背後偷襲重生點。",
+        win: "先達到目標擊殺數，或時間結束時分數較高的隊伍獲勝。",
+        tip: "適合架槍防守中路要道與利用遠距離武器控場，注意不要直接衝進敵方基地範圍內對槍，很容易被重生無敵反殺。"
+      },
+      {
+        name: "控制模式",
+        img: "IMG_9092.png",
+        type: "輪換／高階排位",
+        isLimited: true,
+        desc: "常見於賽季輪換與巔峰賽的高強度模式。進攻與防守方圍繞兩個據點進行攻防，且雙方都有限定的「團隊總重生次數」。",
+        win: "進攻方需在時間內或耗盡重生次數前佔領兩個據點；防守方則需守住據點或耗光進攻方重生次數。",
+        tip: "每一次死亡都會消耗寶貴的團隊生命數，因此千萬不要無腦連送，盡量搭配隊友一起進點換人。"
+      }
+    ];
+
+    const modeListEl = document.getElementById("modeList");
+    const detailBodyEl = document.getElementById("detailBody");
+
+    modesData.forEach((mode, index) => {
+      const btn = document.createElement("button");
+      btn.className = "mode-btn" + (index === 0 ? " active" : "");
+      btn.innerHTML = `<span>${mode.name}</span><span>›</span>`;
+      btn.onclick = () => selectMode(index, btn);
+      modeListEl.appendChild(btn);
+    });
+
+    function selectMode(index, clickedBtn) {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      if (clickedBtn) clickedBtn.classList.add("active");
+
+      const m = modesData[index];
+      const badgeClass = m.isLimited ? "mode-badge limited" : "mode-badge";
+
+      detailBodyEl.innerHTML = `
+        <div class="detail-card">
+          <div class="mode-header">
+            <div class="mode-header-left">
+              <div class="${badgeClass}">${m.type}</div>
+              <h2 class="mode-title">${m.name}</h2>
+            </div>
+            <img src="${m.img}" alt="${m.name}" class="mode-icon-img">
+          </div>
+          <div class="info-block">
+            <h3>模式玩法</h3>
+            <p>${m.desc}</p>
+          </div>
+          <div class="info-block">
+            <h3>勝利條件</h3>
+            <p>${m.win}</p>
+          </div>
+          <div class="info-block">
+            <h3>上分小技巧</h3>
+            <p>${m.tip}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    selectMode(0, modeListEl.firstChild);
+  </script>
+
+</body>
+</html>
